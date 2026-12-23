@@ -1,3 +1,4 @@
+
 const KEY='prancheta-br',$=document.getElementById('app');
 const LIGAS=['Série A','Série B','Série C','Série D'].map(n=>[n,[]]);
 // clube:cores, agrupados por reputação
@@ -9,9 +10,38 @@ const BASE=[[5,'Flamengo:rk Palmeiras:gw'],[4,'São_Paulo:wr Corinthians:wk Atl�
 const COR={r:'#c4121a',k:'#111111',w:'#ffffff',g:'#146c43',b:'#1565a8',y:'#f2d21b',n:'#0b1f4d',v:'#7a0c2e',s:'#58b7e8'};
 let CLUBES,CORES;
 const usar=l=>{CLUBES=LIGAS[l][1].map(c=>c[0]);CORES=LIGAS[l][1].map(c=>[c[1],c[2]])};
-function escudo(i){const[a,b]=CORES[i],ini=CLUBES[i].split(/[ -]/).filter(w=>w.length>2||w===w.toUpperCase()).map(w=>w[0]).join('').slice(0,3);
- const f=['M2 2h28v18q-2 9-14 14Q4 29 2 20Z','M16 1a17 17 0 1 0 .1 0Z','M16 1l15 7-3 19-12 8-12-8L1 8Z'][i%3];
- return `<svg viewBox="0 0 32 36" width="24" height="27" style="vertical-align:middle;margin-right:4px" aria-hidden="true"><path d="${f}" fill="${a}" stroke="${b}" stroke-width="2"/><text x="16" y="22" text-anchor="middle" font-size="11" font-weight="700" fill="${b}">${ini}</text></svg>`}
+
+function escudo(i) {
+  const [a, b] = CORES[i];
+  const nome = CLUBES[i] || 'Clube';
+
+  const partes = nome.split(/[\s-]+/).filter(Boolean);
+  const ini = (
+    partes.length > 1
+      ? partes[0][0] + partes[1][0]
+      : nome.slice(0, 2)
+  ).toUpperCase();
+
+  const forma = [
+    'M16 1 29 6v11c0 9-5.5 14.5-13 18C8.5 31.5 3 26 3 17V6Z',
+    'M16 1C7.7 1 2 6.7 2 15c0 9 6 15 14 20 8-5 14-11 14-20C30 6.7 24.3 1 16 1Z',
+    'M4 3h24v15c0 8-5 13-12 17C9 31 4 26 4 18Z'
+  ][i % 3];
+
+  const detalhe = i % 3 === 0
+    ? '<path d="M7 8h18M7 12h18M7 16h18" stroke="' + b + '" stroke-width="1.5" opacity=".8"/>'
+    : i % 3 === 1
+      ? '<circle cx="16" cy="17" r="10" fill="none" stroke="' + b + '" stroke-width="1.5" opacity=".85"/>'
+      : '<path d="M8 8 24 25M24 8 8 25" stroke="' + b + '" stroke-width="1.5" opacity=".65"/>';
+
+  return '<span class="escudo-clube" role="img" aria-label="Escudo do ' + nome + '">' +
+    '<svg viewBox="0 0 32 36" aria-hidden="true">' +
+    '<path d="' + forma + '" fill="' + a + '" stroke="' + b + '" stroke-width="2"/>' +
+    detalhe +
+    '<text x="16" y="21" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="900" fill="' + b + '" stroke="' + a + '" stroke-width=".7" paint-order="stroke">' + ini + '</text>' +
+    '</svg></span>';
+}
+
 const nomeC=i=>escudo(i)+CLUBES[i];
 const REP=['Municipal','Estadual','Regional','Nacional','Continental','Mundial'],FORCA=[22,33,43,53,63,71],ORC=[5e5,2e6,6e6,2e7,6e7,15e7],LUG=[3000,8000,15000,30000,45000,60000];
 let DB,modo='inicio',el_=0,et=0;
@@ -275,7 +305,7 @@ const OP={estilo:['Equilibrado','Ofensivo','Defensivo','Contra-ataque'],marc:['N
 const busto=(a,b)=>`<svg viewBox="0 0 38 44" aria-hidden="true"><circle cx="19" cy="9" r="8" fill="#d9a47a" stroke="#3a2418"/><path d="M11 7Q19-3 27 7Q19 3 11 7Z" fill="#3a2418"/><path d="M11 17L2 23l4 9 4-2v13h18V30l4 2 4-9-9-6q-8 6-16 0Z" fill="${a}" stroke="#000"/><path d="M14 21h3v21h-3zM21 21h3v21h-3z" fill="${b}"/></svg>`;
 function escalacao(){
  const el=J.times[J.meu].el,[a,b]=CORES[J.meu],tat=J.tat||{};
- const um1=([j,i])=>`<button class="jg" data-a="tit:${i}">${busto(...(j.p?[a,b]:['#333','#555']))}${j.n}<br>${POS[j.p][0]} F:${j.f} E:${j.e}</button>`;
+ const um1=([j,i])=>`<button class="jg" data-a="tit:${i}">${busto(...(j.p?[a,b]:['#333','#555']))}${j.n}<br>${POS[j.p]} F:${j.f} E:${j.e}</button>`;
  const l=el.map((j,i)=>[j,i]),[c,v]=J.cal[J.rod].find(x=>x.includes(J.meu));
  const sel=(k,n)=>`<label>${n}<select data-t="${k}">${OP[k].map(o=>`<option ${tat[k]===o?'selected':''}>${o}</option>`).join('')}</select></label>`;
  return `<div id="esc" role="dialog" aria-label="Escalação"><div><div id="campo">${[3,2,1,0].map(p=>`<div class="linha">${l.filter(([j])=>j.t&&j.p===p).map(um1).join('')}</div>`).join('')}</div>
@@ -334,7 +364,7 @@ function tela(){
  else if(aba==='mercado')h=telaProcura();
  else if(aba==='agenda')h=tb(['Rodada','Jogo'],J.cal.map((x,k)=>{const[a,b]=x.find(y=>y.includes(J.meu));return`<tr class="${k===J.rod?'on':''}"><td>${k+1}</td><td>${nomeC(a)} x ${nomeC(b)}</td></tr>`}));
  else if(aba==='opcoes')h='<div style="padding:10px">'+bt('modo:inicio','Menu inicial')+' '+bt('sair','Abandonar carreira')+'</div>';
- else h=tb(['P','','Nome','L','F','Energia','Salário','Passe','G','Car.','Idade','J','A','NM'],eu.el.map((j,i)=>[j,i]).sort((x,y)=>x[0].p-y[0].p).map(([j,i])=>`<tr class="${i===esc?'on':''}"><td>${POS[j.p][0]}</td><td>${j.t?'✅':''}</td><td><button data-a="sel:${i}">${j.f>=68?'⭐ ':''}${j.n}</button></td><td>${j.l}</td><td>${j.f}</td><td><span class="en" style="--v:${j.e}%">${j.e}%</span></td><td>${curto(sal(j))}</td><td>${curto(valor(j))}</td><td>${j.g}</td><td>${j.c}</td><td>${j.i}</td><td>${j.jg}</td><td>${j.a}</td><td>${nota(j)}</td></tr>`));
+ else h=tb(['P','','Nome','L','F','Energia','Salário','Passe','G','Car.','Idade','J','A','NM'],eu.el.map((j,i)=>[j,i]).sort((x,y)=>x[0].p-y[0].p).map(([j,i])=>`<tr class="${i===esc?'on':''}"><td>${POS[j.p]}</td><td>${j.t?'✅':''}</td><td><button data-a="sel:${i}">${j.f>=68?'⭐ ':''}${j.n}</button></td><td>${j.l}</td><td>${j.f}</td><td><span class="en" style="--v:${j.e}%">${j.e}%</span></td><td>${curto(sal(j))}</td><td>${curto(valor(j))}</td><td>${j.g}</td><td>${j.c}</td><td>${j.i}</td><td>${j.jg}</td><td>${j.a}</td><td>${nota(j)}</td></tr>`));
  $.innerHTML=menu+'<div id="tudo">'+lado+'<section id="centro">'+h+'</section></div>'+(aberto?escalacao():'');
 }
 let conf='';
