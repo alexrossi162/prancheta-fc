@@ -4,6 +4,11 @@
 
 Prancheta FC é um jogo de gerenciamento de futebol que roda diretamente no navegador. Escolha um clube, organize a equipe, dispute campeonatos, negocie jogadores e acompanhe a evolução da sua carreira.
 
+## 🎮 Jogue online
+
+**[Acessar Prancheta FC](https://luanfsp.github.io/prancheta-fc/)**
+
+
 ## ✨ Recursos
 
 - 🏟️ Clubes fictícios inspirados no futebol brasileiro, distribuídos em quatro divisões.
