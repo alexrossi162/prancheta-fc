@@ -1,4 +1,4 @@
-# ⚽ Prancheta FC
+# ⚽ PRANCHETA FC
 
 **Assuma o comando, monte seu elenco e leve seu clube ao topo.**
 
